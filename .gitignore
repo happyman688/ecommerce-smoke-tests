@@ -1,0 +1,8 @@
+.env
+failures/
+report/
+recon/
+out*.txt
+__pycache__/
+.pytest_cache/
+.ruff_cache/

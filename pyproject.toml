@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["recon"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# B017/B011 не нужны; E501 держим по line-length выше
+ignore = ["B904"]
+
+[tool.ruff.lint.per-file-ignores]
+# встроенные CSS/HTML-шаблоны отчёта читаются лучше длинными строками
+"tools/build_report.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pages", "tools", "known_issues"]

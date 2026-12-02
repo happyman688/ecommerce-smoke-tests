@@ -1,0 +1,90 @@
+name: Smoke tests shop.example
+
+# Прогон на реальном сайте запускается вручную. Отчёт — в артефактах прогона и (если включены GitHub Pages) на странице проекта.
+# В публичной копии расписание отключено: чтобы не нагружать боевой сайт и не получать красные значки, пока не настроены секреты.
+# Чтобы вернуть ежедневный прогон, раскомментируйте блок schedule.
+on:
+  # schedule:
+  #   - cron: "0 5 * * *" # каждый день в 05:00 UTC (08:00 по Москве)
+  #   - cron: "0 6 * * 1" # по понедельникам дополнительно ищем товары с нулевой ценой
+  workflow_dispatch: # ручной запуск кнопкой «Run workflow»
+    inputs:
+      zeros:
+        description: "Искать товары с нулевой ценой (несколько минут)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE_URL: https://shop.example
+      TEST_LOGIN: ${{ secrets.TEST_LOGIN }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Установка браузеров (Chromium и WebKit для iPhone)
+        run: python -m playwright install --with-deps chromium webkit
+
+      - name: Доступен ли сайт с серверов GitHub?
+        # Российские магазины иногда закрыты для зарубежных адресов. Если здесь не 200 — дело в доступе, а не в тестах.
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 "$BASE_URL/" || true)
+          echo "Ответ сайта: HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::Сайт ответил $code. Если это 403/000 — GitHub-серверы заблокированы, нужен self-hosted runner."
+          fi
+
+      - name: Прогон проверок
+        run: python run.py --fast --no-open ${{ (github.event.inputs.zeros == 'true' || github.event.schedule == '0 6 * * 1') && '--zeros' || '' }}
+
+      - name: Сохранить отчёт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: |
+            report/
+            failures/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Подготовить отчёт для публикации
+        if: always()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: report/
+
+  publish:
+    # Публикация отчёта на GitHub Pages. Нужно один раз включить: Settings → Pages → Source: GitHub Actions.
+    needs: smoke
+    if: always() && needs.smoke.result != 'skipped'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,27 @@
+name: Code checks
+
+# Быстрая проверка кода при каждом изменении: линтер, форматирование, юнит-тесты (сайт не трогаем, браузер не нужен)
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Линтер
+        run: ruff check .
+      - name: Форматирование
+        run: ruff format --check .
+      - name: Юнит-тесты
+        run: python -m pytest tests/unit -q
