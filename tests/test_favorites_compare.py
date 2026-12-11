@@ -2,7 +2,6 @@
 
 import pytest
 
-from known_issues import known_bug
 from pages.base import BasePage
 from pages.catalog import CatalogPage, ProductPage
 
@@ -73,7 +72,6 @@ def test_add_to_compare(product):
     assert any(v == 1 for v in counters), f"Счётчик сравнения в шапке не стал 1: {counters}"
 
 
-@known_bug("BUG-001")
 def test_compare_page_opens(product):
     """Страница сравнения должна открываться и показывать добавленный товар."""
     product.compare_button.click()

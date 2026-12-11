@@ -27,7 +27,7 @@ def test_to_int_parses_prices(text, expected):
 
 def test_known_broken_links_match_by_path():
     """Известный битый адрес узнаётся по пути, параметры и домен не мешают."""
-    assert is_known_broken("https://shop.example/catalog/compare.php")
+    assert is_known_broken("https://shop.example/info/requisites/")
     assert is_known_broken("https://shop.example/brands/?x=1")
     assert not is_known_broken("https://shop.example/info/brands/")
 

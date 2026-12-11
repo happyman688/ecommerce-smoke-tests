@@ -1,3 +1,5 @@
+from playwright.sync_api import Error as PlaywrightError
+
 from .base import BasePage, to_int
 
 
@@ -37,7 +39,11 @@ class CheckoutPage(BasePage):
 
     def totals(self) -> dict[str, int]:
         """Строки итога заказа: {'Итого': 2662, 'Товаров на': 1462, 'Доставка': 1200}; «бесплатно» — 0."""
-        lines = self.page.locator(".bx-soa-cart-total-line").evaluate_all("els => els.map(e => e.innerText)")
+        # page.evaluate, а не locator.evaluate_all: последний ломается в WebKit (iPhone)
+        try:
+            lines = self.page.evaluate("() => [...document.querySelectorAll('.bx-soa-cart-total-line')].map(e => e.innerText)")
+        except PlaywrightError:
+            return {}  # страница перезагружается — вызывающий подождёт и прочитает ещё раз
         result = {}
         for line in lines:
             name, _, value = line.replace("\n", "").partition(":")
@@ -48,7 +54,7 @@ class CheckoutPage(BasePage):
         """Выбрать способ доставки («Доставка» или «Самовывоз») и дождаться пересчёта итога."""
         before = self.totals()
         self.page.locator(".bx-soa-pp-company-label", has_text=name).first.click()
-        self.eventually(self.totals, lambda t: t != before, timeout=8)
+        self.eventually(self.totals, lambda t: bool(t) and t != before, timeout=20)
 
     def wait_loaded(self):
         self.submit_button.wait_for()

@@ -1,5 +1,7 @@
 import re
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
 from .base import BasePage, to_int
 
 ITEM = "tr.basket-items-list-item-wrapper"
@@ -71,4 +73,9 @@ class BasketPage(BasePage):
 
     def go_to_checkout(self):
         self.checkout_button.click()
-        self.page.wait_for_url(re.compile(r"/order/"), wait_until="commit")
+        try:
+            self.page.wait_for_url(re.compile(r"/order/"), wait_until="commit", timeout=20_000)
+        except PlaywrightTimeoutError:
+            # под нагрузкой кнопка иногда нажимается раньше, чем корзина закончила пересчёт
+            self.checkout_button.click()
+            self.page.wait_for_url(re.compile(r"/order/"), wait_until="commit")

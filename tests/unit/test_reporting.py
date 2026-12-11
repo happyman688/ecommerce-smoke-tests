@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from tools import build_report, history, notify, zero_prices
+from tools import brands_ru, build_report, history, no_section, notify, zero_prices
 
 pytestmark = pytest.mark.unit
 
@@ -106,3 +106,34 @@ def test_zero_prices_csv_opens_in_excel(tmp_path, monkeypatch):
     zero_prices.save([item])
     raw = (tmp_path / "zero_prices.csv").read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf") and "Ванна;A1".encode() in raw
+
+
+def test_brand_match_ignores_punctuation():
+    """«Art&Max» в названии товара совпадает с брендом, как бы он ни был записан."""
+    assert brands_ru.has_brand(["Раковина Art&Max AM-102"], "art max")
+    assert brands_ru.has_brand(["Ванна Kolpa-San Dream"], "Kolpa-San")
+    assert not brands_ru.has_brand(["Раковина Abber"], "Roca")
+
+
+def test_product_without_section_is_detected():
+    """Товар с крошками «Главная → товар» считается не привязанным к разделу."""
+    crumb = '<span class="breadcrumbs__item-name">{}</span>'
+    lonely = "<h1>Гарнитур X</h1>" + crumb.format("Главная") + crumb.format("Гарнитур X")
+    normal = lonely + crumb.format("Душевые") + crumb.format("Стойки")
+    assert no_section.parse_product(lonely)["no_section"] is True
+    assert no_section.parse_product(normal)["no_section"] is False
+    assert no_section.parse_product("<html>не товар</html>") is None
+
+
+def test_report_shows_brand_and_section_results(tmp_path, monkeypatch):
+    """Результаты обеих проверок попадают в общий отчёт."""
+    monkeypatch.setattr(build_report, "REPORT_DIR", tmp_path)
+    monkeypatch.setattr(history, "HISTORY_FILE", tmp_path / "history.json")
+    brands = {"scanned_at": "x", "items": [{"brand": "Roca", "query": "рока", "status": "НЕ находится"}]}
+    (tmp_path / "brands_ru.json").write_text(json.dumps(brands), encoding="utf-8")
+    item = {"article": "A-1", "title": "Гарнитур", "url": "https://shop.example/p/", "searchable": False}
+    sections = {"scanned_at": "x", "scope": "тест", "checked": 5, "items": [item]}
+    (tmp_path / "no_section.json").write_text(json.dumps(sections), encoding="utf-8")
+    page = build_report.build().read_text(encoding="utf-8")
+    assert "не находятся: 1 из 1" in page and "рока" in page
+    assert "без раздела: 1" in page and "A-1" in page

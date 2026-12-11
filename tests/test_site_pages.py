@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from known_issues import known_bug
 from pages.base import BasePage
 
 pytestmark = pytest.mark.smoke
@@ -75,3 +76,10 @@ def test_404_page(page):
     resp = BasePage(page).open("/no-such-page-xyz/")
     assert resp.status == 404, f"Несуществующая страница отдала код {resp.status}, а не 404"
     assert "не найдена" in page.title().lower(), "На странице 404 нет понятного сообщения"
+
+
+@known_bug("BUG-011")
+def test_requisites_page_from_mobile_panel(page):
+    """Страница «Реквизиты», на которую ведёт нижняя панель телефона, открывается."""
+    resp = BasePage(page).open("/info/requisites/")
+    assert resp.status == 200, f"/info/requisites/: код {resp.status}"

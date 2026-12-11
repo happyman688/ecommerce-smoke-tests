@@ -77,6 +77,7 @@ def tap_and_wait_url(page, locator, url_pattern: str, force: bool = False):
 def test_mobile_is_really_mobile(mobile_page):
     """Эмуляция включена: узкий экран и мобильная вёрстка сайта (бургер вместо верхнего меню)."""
     BasePage(mobile_page).open("/")
+    mobile_page.wait_for_timeout(2500)  # растянутая вёрстка (BUG-006) проявляется не сразу
     xfail_if_known_wide_layout(mobile_page)
     assert mobile_page.evaluate("() => window.innerWidth") <= 430
     assert mobile_page.locator(BURGER).is_visible(), "На телефоне нет кнопки-бургера меню"

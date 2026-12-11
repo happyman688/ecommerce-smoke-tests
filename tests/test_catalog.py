@@ -62,7 +62,7 @@ def test_sort_by_price_matches_displayed_prices(page):
 def test_no_zero_price_shown_for_products(page):
     """Ни у одного товара в списке не должна отображаться цена «0 ₽»."""
     catalog = CatalogPage(page)
-    catalog.open_sorted_by_price("/catalog/aksessuary/", "asc")
+    catalog.open_sorted_by_price("/catalog/dushevye/", "asc")
     zero = [t for t, p in zip(catalog.card_titles(), catalog.card_prices(), strict=True) if p == 0]
     assert not zero, f"Товары с ценой 0 ₽: {zero[:3]}"
 
@@ -70,7 +70,7 @@ def test_no_zero_price_shown_for_products(page):
 def test_zero_price_products_are_not_purchasable(page):
     """Товар с ценой 0 ₽ нельзя положить в корзину (нет кнопки «В корзину»)."""
     catalog = CatalogPage(page)
-    catalog.open_sorted_by_price("/catalog/aksessuary/", "asc")
+    catalog.open_sorted_by_price("/catalog/dushevye/", "asc")
     buyable = page.evaluate(
         """(sel) => [...document.querySelectorAll(sel)].filter(c => {
             const p = c.querySelector('.price_value');

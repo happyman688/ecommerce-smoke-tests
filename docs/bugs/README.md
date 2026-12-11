@@ -4,14 +4,23 @@
 
 | ID | Дефект | Серьёзность | Приоритет |
 |---|---|---|---|
-| [BUG-001](BUG-001-compare-page-404.md) | Страница «Сравнение товаров» отдаёт 404 | Major | High |
+| [BUG-001](BUG-001-compare-page-404.md) | ✅ ~~Страница «Сравнение товаров» отдаёт 404~~ — исправлено, проверено 11.12.2026 | Major | High |
 | [BUG-002](BUG-002-brands-link-mobile-404.md) | «Бренды» в мобильной нижней панели ведёт на 404 | Minor | Medium |
 | [BUG-003](BUG-003-sort-by-price-before-discount.md) | Сортировка по цене до скидки: порядок на экране выглядит неверным | Minor | Medium |
-| [BUG-004](BUG-004-zero-price-shown.md) | Товары «под заказ» показывают «0 ₽» (20 шт.) | Minor | Medium |
+| [BUG-004](BUG-004-zero-price-shown.md) | Товары «под заказ» показывают «0 ₽» (было 20, на 11.12.2026 — 6) | Minor | Medium |
 | [BUG-005](BUG-005-js-error-pagespeed.md) | Ошибка JS `pagespeed is not defined` на главной при прокрутке (плавающий) | Trivial | Low |
 | [BUG-006](BUG-006-home-wider-than-screen-android.md) | Главная на Android-эмуляции (Pixel 7) иногда шире экрана на 129 px (5 из 10, плавающий; проверить на реальном телефоне) | Minor | Medium |
 | [BUG-007](BUG-007-home-has-no-h1.md) | На главной странице нет заголовка H1 | Trivial | Low |
 | [BUG-008](BUG-008-no-canonical-link.md) | На страницах нет `link rel=canonical` | Minor | Low |
+| [BUG-009](BUG-009-search-misses-article.md) | Поиск не находит товар E24364-CP по артикулу (вероятно, он не привязан к разделу) | Major | High |
+| [BUG-010](BUG-010-price-filter-before-discount.md) | Фильтр по цене учитывает цену до скидки | Minor | Medium |
+| [BUG-011](BUG-011-requisites-page-404.md) | «Реквизиты» в нижней мобильной панели ведут на 404 (в подвале ссылка рабочая) | Minor | Medium |
+| [BUG-012](BUG-012-search-wrong-keyboard-layout.md) | Поиск не понимает неверную раскладку (`hfrjdbyf` вместо «раковина») | Minor | Medium |
+| [BUG-013](BUG-013-search-brand-in-russian.md) | Поиск не находит бренды по-русски: «жакоб делафон» и ещё 9 брендов | Minor | Medium |
+| [BUG-014](BUG-014-expired-banner.md) | На главной баннер акции «до 50%», закончившейся 30.10.2026 | Major | High |
+| [BUG-015](BUG-015-sunerzha-discount-not-applied.md) | Скидка по акции «7% на Сунержа» не применяется в корзине | Major | High |
+| [BUG-016](BUG-016-jacob-delafon-discount-partial.md) | Скидка Jacob Delafon применяется только к части товаров (1 из 6) | Major | High |
+| [BUG-017](BUG-017-clearance-items-promise-discount.md) | Распродажные товары обещают скидку, но не получают её | Minor | Medium |
 
 Тесты, закрывающие эти дефекты, помечены как «известная проблема» (`@known_bug`): пока дефект есть, прогон остаётся зелёным, а когда сайт починят — тест сам сообщит, что маркер пора снять. Плавающие дефекты (BUG-005, BUG-006) помечены мягко: их неожиданное «исчезновение» не считается ошибкой.
 

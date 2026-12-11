@@ -1,6 +1,10 @@
+import re
+
 from .base import BasePage, to_int
 
 CARD = ".catalog-block-view__item"
+# «567 ₽ 644 ₽ -12% Экономия 77 ₽» -> цена, старая цена, процент, экономия
+DISCOUNT_RE = re.compile(r"^([\d\s]+)₽\D*?([\d\s]+)₽\s*-\s*(\d+)\s*%\s*Экономия\s*([\d\s]+)₽")
 
 
 class CatalogPage(BasePage):
@@ -58,6 +62,38 @@ class CatalogPage(BasePage):
             if found:
                 return found[0], found[1]
         return None, None
+
+    # --- фильтр слева ---
+    def set_price_filter(self, low: int, high: int):
+        """Ввести диапазон цены. Сайт реагирует на нажатия клавиш, поэтому печатаем по символу, а не fill()."""
+        self.page.locator("#MAX_SMART_FILTER_P1_MIN").press_sequentially(str(low), delay=80)
+        self.page.wait_for_timeout(1500)
+        self.page.locator("#MAX_SMART_FILTER_P1_MAX").press_sequentially(str(high), delay=80)
+        self.page.wait_for_url(re.compile(rf"price-base-from-{low}-to-{high}"), wait_until="commit")
+
+    def select_brand_filter(self, brand: str):
+        """Отметить бренд галочкой."""
+        label = self.page.locator("label[for^=MAX_SMART_FILTER]", has_text=re.compile(rf"^\s*{re.escape(brand)}\s*\("))
+        label.first.click()
+        self.page.wait_for_url(re.compile(r"brand-is-"), wait_until="commit")
+
+    def discounted_cards(self) -> list[dict]:
+        """Карточки со скидкой: {title, href, price, old, percent, saving, buyable}."""
+        raw = self.page.evaluate(
+            """(sel) => [...document.querySelectorAll(sel)].map(c => ({
+                title: c.querySelector('a.dark_link')?.innerText || '',
+                href: c.querySelector('a.dark_link')?.getAttribute('href') || '',
+                cost: (c.querySelector('.cost')?.innerText || '').replace(/\\s+/g, ' ').trim(),
+                buyable: !!c.querySelector('.btn.to-cart')}))""",
+            CARD,
+        )
+        cards = []
+        for item in raw:
+            match = DISCOUNT_RE.search(item["cost"])
+            if match:
+                price, old, percent, saving = (int(re.sub(r"\D", "", g)) for g in match.groups())
+                cards.append({**item, "price": price, "old": old, "percent": percent, "saving": saving})
+        return cards
 
     # --- пагинация ---
     def next_page_link(self):

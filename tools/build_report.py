@@ -121,6 +121,48 @@ def _zero_section(zero):
     )
 
 
+def _read(name: str):
+    path = REPORT_DIR / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _table(headers: list[str], rows: list[str]) -> str:
+    head = "".join(f"<th>{h}</th>" for h in headers)
+    return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+
+
+def _brands_section(data):
+    title = "<h2>Бренды по-русски в поиске</h2>"
+    if not data:
+        return title + '<div class="card">Ещё не проверялись. Запустите <b>run.bat brands</b>.</div>'
+    items = data["items"]
+    missing = sum(1 for i in items if i["status"] == "НЕ находится")
+    rows = []
+    for i in items:
+        hot = ' class="hot"' if i["status"] == "НЕ находится" else ""
+        rows.append(f"<tr{hot}><td>{esc(i['brand'])}</td><td>{esc(i['query'])}</td><td>{esc(i['status'])}</td></tr>")
+    note = f'<div class="muted">Проверено: {esc(data["scanned_at"])} · не находятся: {missing} из {len(items)} · '
+    return title + note + '<a href="brands_ru.csv">скачать CSV (Excel)</a></div>' + _table(["Бренд", "Запрос", "Результат"], rows)
+
+
+def _no_section_section(data):
+    title = "<h2>Товары без раздела каталога</h2>"
+    if not data:
+        return title + '<div class="card">Ещё не проверялись. Запустите <b>run.bat sections</b>.</div>'
+    note = (
+        f'<div class="muted">Проверено: {esc(data["scanned_at"])} · {esc(data["scope"])} · товаров: {data["checked"]} · '
+        f'без раздела: {len(data["items"])} · <a href="no_section.csv">скачать CSV (Excel)</a></div>'
+    )
+    if not data["items"]:
+        return title + note + '<div class="banner ok">Все проверенные товары привязаны к разделам</div>'
+    rows = [
+        f'<tr class="hot"><td>{esc(i["article"])}</td><td><a href="{esc(i["url"])}" target="_blank">{esc(i["title"])}</a></td>'
+        f"<td>{ {True: 'да', False: 'НЕТ', None: '?'}[i['searchable']] }</td></tr>"
+        for i in data["items"]
+    ]
+    return title + note + _table(["Артикул", "Товар", "Находится поиском"], rows)
+
+
 def load_results():
     """Склеивает results-*.json (при параллельном запуске у каждого процесса свой файл)."""
     files = sorted(REPORT_DIR.glob("results-*.json"))
@@ -178,6 +220,8 @@ def build():
         + (_tests_section(results) if results else "")
         + _history_section()
         + _zero_section(zero)
+        + _no_section_section(_read("no_section.json"))
+        + _brands_section(_read("brands_ru.json"))
     )
     page = (
         f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
