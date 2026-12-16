@@ -5,8 +5,6 @@ import pytest
 from pages.base import BasePage
 from pages.catalog import CatalogPage, ProductPage
 
-pytestmark = pytest.mark.smoke
-
 FAVORITES_URL = "/personal/favorite/"
 COMPARE_URL = "/catalog/compare.php"
 WISH, COMPARE = ".wish_count", ".compare_count"

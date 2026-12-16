@@ -6,8 +6,6 @@ from pages.base import to_int
 from pages.basket import BasketPage
 from pages.catalog import CatalogPage, ProductPage
 
-pytestmark = pytest.mark.smoke
-
 CATEGORIES = [
     "/catalog/aksessuary/",
     "/catalog/keramika/rakoviny/?sort=price&order=asc",

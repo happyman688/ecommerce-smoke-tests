@@ -2,8 +2,6 @@
 
 import pytest
 
-pytestmark = pytest.mark.smoke
-
 
 def type_quantity(basket, value: str):
     """Ввести значение в поле количества и перезагрузить корзину: смотрим, что реально сохранил сервер."""

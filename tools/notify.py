@@ -18,6 +18,8 @@ def format_summary(summary: dict, new_failures: list[str] | None = None, site: s
     else:
         head += "✅ всё хорошо"
     lines = [head, f"Проверок: {summary['total']}, прошли: {summary['passed']}, пропущены: {summary['skipped']}"]
+    if summary.get("flaky"):
+        lines.append(f"Нестабильные (прошли со второго раза): {summary['flaky']}")
     if summary["failed_ids"]:
         lines.append("Упало:")
         lines += [f"• {i.split('::', 1)[-1]}" for i in summary["failed_ids"][:10]]

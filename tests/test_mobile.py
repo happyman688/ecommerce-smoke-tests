@@ -15,7 +15,7 @@ from pages.base import BasePage
 from pages.basket import BasketPage
 from pages.catalog import CatalogPage, ProductPage
 
-pytestmark = [pytest.mark.smoke, pytest.mark.mobile]
+pytestmark = [pytest.mark.mobile]
 
 # Ширину страницы сравниваем с шириной ЭКРАНА телефона (screen.width), а не окна: если содержимое шире экрана,
 # мобильный браузер уменьшает масштаб, и окно «растягивается» — сравнение с innerWidth этого не заметило бы.
@@ -97,6 +97,7 @@ def test_mobile_no_horizontal_scroll(mobile_page, path):
     assert scale >= 0.98, f"{path}: страница уменьшена до {scale:.0%} — содержимое не помещается в экран. Выступают: {culprits}"
 
 
+@pytest.mark.smoke
 def test_mobile_burger_menu(mobile_page):
     """Бургер-меню открывается, пункты видны на экране, переход по пункту работает."""
     base = BasePage(mobile_page)
@@ -141,6 +142,7 @@ def test_mobile_bottom_panel_links_work(mobile_page):
     assert hrefs and not bad, f"В мобильной панели есть битые ссылки: {bad}"
 
 
+@pytest.mark.smoke
 def test_mobile_search(mobile_page):
     """Поиск с телефона находит раковины."""
     base = BasePage(mobile_page)
@@ -168,6 +170,7 @@ def test_mobile_catalog(mobile_page):
     assert any(catalog.card_prices()), "Нет цен в карточках на телефоне"
 
 
+@pytest.mark.smoke
 def test_mobile_add_to_cart(mobile_page, affordable_product):
     """Положить товар в корзину с телефона и увидеть его там вместе с кнопкой оформления."""
     href, _ = affordable_product

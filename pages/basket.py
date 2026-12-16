@@ -1,6 +1,7 @@
 import re
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import expect
 
 from .base import BasePage, to_int
 
@@ -48,14 +49,12 @@ class BasketPage(BasePage):
     def _change_quantity(self, button: str):
         before = self.quantity
         self.page.locator(f"{ITEM} {button}").first.click()
-        self.page.wait_for_function(
-            "([sel, v]) => parseInt(document.querySelector(sel).value) !== v",
-            arg=[f"{ITEM} .basket-item-amount-filed", before],
-        )
+        # expect, а не wait_for_function: последний на этом сайте падает в WebKit (как и dispatch_event ниже)
+        expect(self.quantity_input).not_to_have_value(str(before), timeout=20_000)
 
     def remove_first(self):
         # иконка «×» — пустой span без размеров, Playwright считает её невидимой, поэтому шлём click напрямую
-        self.page.locator(f"{ITEM} .basket-item-actions-remove").first.dispatch_event("click")
+        self.page.evaluate("selector => document.querySelector(selector).click()", f"{ITEM} .basket-item-actions-remove")
         # сайт не убирает строку сразу, а пишет «Товар … был удалён из корзины. Восстановить»
         self.page.get_by_text("был удален из корзины").wait_for()
 

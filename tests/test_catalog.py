@@ -8,11 +8,10 @@ from known_issues import known_bug
 from pages.base import BasePage
 from pages.catalog import CatalogPage, ProductPage
 
-pytestmark = pytest.mark.smoke
-
 CATEGORY = "/catalog/keramika/rakoviny/"
 
 
+@pytest.mark.smoke
 def test_category_shows_products(page):
     """Категория показывает товары с названиями и ценами."""
     catalog = CatalogPage(page)
@@ -81,6 +80,7 @@ def test_zero_price_products_are_not_purchasable(page):
     assert not buyable, f"Можно купить за 0 ₽: {buyable}"
 
 
+@pytest.mark.smoke
 def test_search_finds_products(page):
     """Поиск «раковина» возвращает раковины."""
     base = BasePage(page)
@@ -103,6 +103,7 @@ def test_search_nothing_found(page):
     assert "не найден" in body or "ничего" in body, "Нет сообщения «ничего не найдено»"
 
 
+@pytest.mark.smoke
 def test_product_card(page):
     """Карточка товара: заголовок, цена, фото и кнопка «В корзину»."""
     catalog = CatalogPage(page)

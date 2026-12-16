@@ -18,6 +18,7 @@ def summarize(results: list[dict]) -> dict:
         "failed": count("failed"),
         "known": count("known"),
         "skipped": count("skipped"),
+        "flaky": count("flaky"),
         "failed_ids": sorted(r["nodeid"] for r in results if r["outcome"] == "failed"),
     }
 

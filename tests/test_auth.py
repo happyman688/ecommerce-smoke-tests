@@ -6,7 +6,7 @@ import pytest
 
 from pages.auth import AuthPage
 
-pytestmark = [pytest.mark.smoke, pytest.mark.auth]
+pytestmark = [pytest.mark.auth]
 
 
 def test_login_wrong_password(page, credentials):
@@ -17,6 +17,7 @@ def test_login_wrong_password(page, credentials):
     assert "/auth/" in page.url, f"При неверном пароле пользователя пустило: {page.url}"
 
 
+@pytest.mark.smoke
 def test_login_success(page, credentials):
     """Верный логин и пароль: открывается личный кабинет."""
     auth = AuthPage(page)

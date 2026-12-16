@@ -5,8 +5,6 @@ import pytest
 from known_issues import known_bug
 from pages.catalog import CatalogPage
 
-pytestmark = pytest.mark.smoke
-
 CATEGORY = "/catalog/keramika/rakoviny/"
 LOW, HIGH = 5000, 7000
 BRAND = "Abber"

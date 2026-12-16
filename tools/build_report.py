@@ -27,7 +27,7 @@ img.zoom{position:fixed;inset:0;margin:auto;max-width:96vw;max-height:96vh;z-ind
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;color:var(--muted);background:var(--bg)}
 .tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600}
-.tag.passed{background:var(--okbg);color:var(--ok)}.tag.failed{background:var(--badbg);color:var(--bad)}.tag.skipped,.tag.known{background:var(--warnbg);color:var(--warn)}
+.tag.passed{background:var(--okbg);color:var(--ok)}.tag.failed{background:var(--badbg);color:var(--bad)}.tag.skipped,.tag.known,.tag.flaky{background:var(--warnbg);color:var(--warn)}
 .banner.warn{background:var(--warnbg);color:var(--warn)}.card.known{border-left:5px solid var(--warn)}
 tr.hot td{background:var(--badbg)}a{color:#2b7de9}input[type=search]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);margin-bottom:10px;font-size:15px}
 .scroll{overflow-x:auto}
@@ -39,7 +39,7 @@ const q=document.getElementById('zq');if(q)q.oninput=()=>{const v=q.value.toLowe
 document.querySelectorAll('#ztable tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v)?'':'none')};
 """
 
-LABEL = {"passed": "прошёл", "failed": "ОШИБКА", "skipped": "пропущен", "known": "известная проблема"}
+LABEL = {"passed": "прошёл", "failed": "ОШИБКА", "skipped": "пропущен", "known": "известная проблема", "flaky": "нестабильный"}
 
 
 def esc(s):
@@ -74,6 +74,18 @@ def _tests_section(results):
             "когда сайт починят, тест сам сообщит об этом.</div>"
         )
         for r in known:
+            title = r["title"] or r["nodeid"].split("::")[-1]
+            out.append(
+                f'<div class="card known"><h3>{esc(title)}</h3><div class="muted">{esc(r["message"])}</div>'
+                f'<div class="muted">{esc(r["nodeid"])}</div></div>'
+            )
+    flaky = [r for r in results if r["outcome"] == "flaky"]
+    if flaky:
+        out.append(
+            "<h2>Нестабильные проверки</h2>"
+            '<div class="muted">Упали, а при повторе прошли. Ошибкой не считаются, но если тест здесь часто — разберитесь.</div>'
+        )
+        for r in flaky:
             title = r["title"] or r["nodeid"].split("::")[-1]
             out.append(
                 f'<div class="card known"><h3>{esc(title)}</h3><div class="muted">{esc(r["message"])}</div>'
@@ -202,7 +214,7 @@ def build():
     res = load_results()
     zero = json.loads(zero_file.read_text(encoding="utf-8")) if zero_file.exists() else None
     results = res["results"]
-    cnt = {k: sum(1 for r in results if r["outcome"] == k) for k in ("passed", "failed", "skipped", "known")}
+    cnt = {k: sum(1 for r in results if r["outcome"] == k) for k in ("passed", "failed", "skipped", "known", "flaky")}
     if not results:
         banner = ""
     elif cnt["failed"]:
@@ -216,6 +228,7 @@ def build():
         f'<div class="stats"><div class="stat"><b>{len(results)}</b>всего</div><div class="stat"><b style="color:var(--ok)">{cnt["passed"]}</b>прошли</div>'
         f'<div class="stat"><b style="color:var(--bad)">{cnt["failed"]}</b>новые ошибки</div>'
         f'<div class="stat"><b style="color:var(--warn)">{cnt["known"]}</b>известные проблемы</div>'
+        f'<div class="stat"><b style="color:var(--warn)">{cnt["flaky"]}</b>нестабильные</div>'
         f'<div class="stat"><b style="color:var(--muted)">{cnt["skipped"]}</b>пропущены</div></div>'
         + (_tests_section(results) if results else "")
         + _history_section()

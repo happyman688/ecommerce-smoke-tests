@@ -5,8 +5,8 @@ name: Smoke tests shop.example
 # Чтобы вернуть ежедневный прогон, раскомментируйте блок schedule.
 on:
   # schedule:
-  #   - cron: "0 5 * * *" # каждый день в 05:00 UTC (08:00 по Москве)
-  #   - cron: "0 6 * * 1" # по понедельникам дополнительно ищем товары с нулевой ценой
+  #   - cron: "0 5 * * *" # каждый день в 05:00 UTC (08:00 по Москве) — смоук
+  #   - cron: "0 6 * * 1" # по понедельникам — полный регресс и поиск товаров с нулевой ценой
   workflow_dispatch: # ручной запуск кнопкой «Run workflow»
     inputs:
       zeros:
@@ -54,7 +54,7 @@ jobs:
           fi
 
       - name: Прогон проверок
-        run: python run.py --fast --no-open ${{ (github.event.inputs.zeros == 'true' || github.event.schedule == '0 6 * * 1') && '--zeros' || '' }}
+        run: python run.py --fast --no-open ${{ github.event.schedule == '0 5 * * *' && '--smoke' || '' }} ${{ (github.event.inputs.zeros == 'true' || github.event.schedule == '0 6 * * 1') && '--zeros' || '' }}
 
       - name: Сохранить отчёт
         if: always()

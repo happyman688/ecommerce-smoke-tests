@@ -10,8 +10,6 @@ from known_issues import known_bug
 from pages.base import BasePage
 from pages.catalog import CatalogPage, ProductPage
 
-pytestmark = pytest.mark.smoke
-
 SEO_PAGES = ["/", "/catalog/", "/catalog/keramika/rakoviny/", "/contacts/", "/help/delivery/"]
 
 

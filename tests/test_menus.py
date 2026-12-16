@@ -6,8 +6,6 @@ from known_issues import is_known_broken
 from pages.menu import DesktopMenu, MobileMenu
 from tools.link_check import check_links, is_filter_url
 
-pytestmark = pytest.mark.smoke
-
 # страница для мобильных проверок: меню на всех страницах одинаковое, а главная на Android иногда «плывёт» (BUG-006)
 MOBILE_START = "/contacts/"
 

@@ -5,8 +5,6 @@ import pytest
 from known_issues import known_bug
 from pages.base import BasePage
 
-pytestmark = pytest.mark.smoke
-
 # артикулы разного вида: один дефис, несколько дефисов, цифры в начале
 ARTICLES = ["E24364-BL", "E24367-CP", "E20849-CP", "WW-8105-1-CR", "AM-LAV-400-MR-A", "1801K-00"]
 

@@ -4,8 +4,6 @@ import pytest
 
 from tools.speed import PAGES, measure_once
 
-pytestmark = pytest.mark.smoke
-
 # пороги с большим запасом: сейчас сервер отвечает за 0,2–0,5 с, страницей можно пользоваться через 1–3 с
 MAX_SERVER_S = 3.0
 MAX_READY_S = 8.0

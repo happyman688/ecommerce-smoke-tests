@@ -7,8 +7,6 @@ import pytest
 from known_issues import is_known_broken, known_bug
 from pages.health import PageHealth
 
-pytestmark = pytest.mark.smoke
-
 PRODUCT = "<карточка товара>"  # подставляется из фикстуры affordable_product
 PAGES = ["/", "/catalog/", "/catalog/keramika/rakoviny/", PRODUCT, "/basket/", "/contacts/", "/help/delivery/", "/sale/"]
 

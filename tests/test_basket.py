@@ -4,8 +4,6 @@ import pytest
 
 from pages.basket import BasketPage
 
-pytestmark = pytest.mark.smoke
-
 
 def test_empty_basket(page):
     """Пустая корзина показывает сообщение «Ваша корзина пуста»."""
@@ -15,6 +13,7 @@ def test_empty_basket(page):
     assert basket.items.count() == 0
 
 
+@pytest.mark.smoke
 def test_add_to_cart(guest_basket):
     """Товар попадает в корзину: одна позиция, количество 1, сумма совпадает с итогом."""
     basket = guest_basket
@@ -24,6 +23,7 @@ def test_add_to_cart(guest_basket):
     assert basket.total == basket.item_sum, f"Итого {basket.total} ≠ сумма товара {basket.item_sum}"
 
 
+@pytest.mark.smoke
 def test_change_quantity_recalculates_sum(guest_basket):
     """Кнопки «+» и «−» меняют количество, сумма товара и итог пересчитываются."""
     basket = guest_basket
@@ -49,6 +49,7 @@ def test_basket_survives_reload(guest_basket):
     assert basket.items.count() == 1, "После перезагрузки страницы товар пропал из корзины"
 
 
+@pytest.mark.smoke
 def test_remove_item(guest_basket):
     """Удаление товара: итог становится 0, после перезагрузки корзина пуста."""
     basket = guest_basket

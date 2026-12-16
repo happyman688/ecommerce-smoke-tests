@@ -14,8 +14,6 @@ from pages.base import BasePage, to_int
 from pages.basket import BasketPage
 from pages.catalog import ProductPage
 
-pytestmark = pytest.mark.smoke
-
 PROMOS = [
     "skidki_15_na_boheme",
     "skidki_15_na_armadi_art",

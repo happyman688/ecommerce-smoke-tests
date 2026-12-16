@@ -7,8 +7,6 @@ import pytest
 from known_issues import known_bug
 from pages.base import BasePage
 
-pytestmark = pytest.mark.smoke
-
 MENU = [
     ("Каталог", "/catalog/", r"/catalog/"),
     ("Акции", "/sale/", r"/sale/"),
@@ -32,6 +30,7 @@ STATIC_PAGES = [
 ]
 
 
+@pytest.mark.smoke
 def test_home_page_opens(page):
     """Главная открывается, без серверных ошибок, с меню, поиском и телефоном."""
     errors = []

@@ -16,12 +16,13 @@ from pages.basket import BasketPage
 from pages.catalog import ProductPage
 from pages.checkout import CheckoutPage
 
-pytestmark = [pytest.mark.smoke, pytest.mark.auth, pytest.mark.order, pytest.mark.xdist_group("account-cart")]
+pytestmark = [pytest.mark.auth, pytest.mark.order, pytest.mark.xdist_group("account-cart")]
 
 TEST_PHONE = "9000000000"
 TEST_ADDRESS = "АВТОТЕСТ, заказ не выполнять"
 
 
+@pytest.mark.smoke
 def test_checkout_page_content(checkout):
     """Страница оформления: данные покупателя, доставка, оплата, итог и кнопка «Оформить заказ»."""
     page = checkout.page
@@ -46,6 +47,7 @@ def test_pickup_removes_delivery_cost(checkout):
     assert pickup["Итого"] == pickup["Товаров на"], f"При самовывозе итог не равен сумме товаров: {pickup}"
 
 
+@pytest.mark.smoke
 def test_order_is_not_sent_without_required_fields(checkout):
     """Без адреса доставки и без согласия на обработку данных заказ не оформляется."""
     page = checkout.page
@@ -66,6 +68,7 @@ def test_order_is_not_sent_without_consent(checkout):
     assert "ORDER_ID" not in page.url, f"Заказ ушёл без согласия на обработку данных! Адрес: {page.url}"
 
 
+@pytest.mark.smoke
 @pytest.mark.mobile
 def test_mobile_order_up_to_submit(mobile_page, credentials, affordable_product):
     """Телефон: вход, товар в корзину, оформление заполняется до конца. Заказ НЕ отправляется (нет галочки согласия)."""
@@ -105,6 +108,7 @@ def test_mobile_order_up_to_submit(mobile_page, credentials, affordable_product)
         basket.clear()  # не оставляем товар в корзине тестового пользователя
 
 
+@pytest.mark.flaky(reruns=0)  # повтор создал бы второй заказ в CRM
 def test_one_click_order(place_order, logged_in_page, affordable_product):
     """«Купить в 1 клик» до конца (только с флагом --place-order): сайт отвечает «Спасибо за заказ»."""
     page = logged_in_page
@@ -128,6 +132,7 @@ def test_one_click_order(place_order, logged_in_page, affordable_product):
     print("\nСоздана тестовая заявка «в 1 клик»  <- отмените её в CRM")
 
 
+@pytest.mark.flaky(reruns=0)  # повтор создал бы второй заказ в CRM
 def test_place_order(place_order, checkout):
     """Оформление заказа до конца (только с флагом --place-order): сайт подтверждает «Заказ сформирован»."""
     page = checkout.page

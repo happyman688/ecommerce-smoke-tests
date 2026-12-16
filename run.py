@@ -1,6 +1,9 @@
 """Единая точка запуска: тесты + (по желанию) обходы каталога -> один HTML-отчёт.
 
-    python run.py                 тесты
+    python run.py                 все проверки (регресс)
+    python run.py --smoke         только критичные пути: можно ли сейчас купить
+    python run.py --smoke --browsers=all       смоук в Chrome, Safari (WebKit), Opera и Яндекс Браузере
+    python run.py --browsers=opera,yandex      проверки только в выбранных браузерах
     python run.py --fast          тесты параллельно (4 процесса) — примерно втрое быстрее
     python run.py --zeros         тесты + поиск товаров с нулевой ценой
     python run.py --only-zeros    только поиск нулевых цен
@@ -27,17 +30,44 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
+import browsers  # noqa: E402
 from tools import brands_ru, build_report, history, no_section, notify, zero_prices  # noqa: E402
 
-OWN_FLAGS = ("--zeros", "--only-zeros", "--no-open", "--fast", "--brands", "--skip-tests")
+OWN_FLAGS = ("--zeros", "--only-zeros", "--no-open", "--fast", "--brands", "--skip-tests", "--smoke")
 NO_SECTION = "--no-section="
+BROWSERS = "--browsers="
+
+
+def run_tests(pytest_args: list[str], names: list[str], smoke: bool) -> None:
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    command = [sys.executable, "-m", "pytest", *pytest_args]
+    if not names:
+        subprocess.run(command + (["-m", "smoke"] if smoke else []), cwd=ROOT, env=env)
+        return
+    for old in (ROOT / "report").glob("results*.json"):
+        old.unlink()
+    # мобильные тесты идут в своей эмуляции телефона, повторять их в каждом браузере бессмысленно
+    marks = ("smoke" if smoke else "not unit") + " and not mobile"
+    for name in names:
+        print(f"\n>>> Браузер: {browsers.TITLES[name]}\n", flush=True)
+        if not browsers.installed(name):
+            print("    не установлен, пропускаю")
+            continue
+        subprocess.run(
+            command + ["-m", marks, "--browser", browsers.engine(name)],
+            cwd=ROOT,
+            env={**env, "SITE_BROWSER": name, "KEEP_RESULTS": "1"},
+        )
 
 
 def main(argv: list[str]) -> int:
     zeros, only_zeros = "--zeros" in argv, "--only-zeros" in argv
     skip_tests = only_zeros or "--skip-tests" in argv
     sections = [a.removeprefix(NO_SECTION) for a in argv if a.startswith(NO_SECTION)]
-    pytest_args = [a for a in argv if a not in OWN_FLAGS and not a.startswith(NO_SECTION)]
+    pytest_args = [a for a in argv if a not in OWN_FLAGS and not a.startswith((NO_SECTION, BROWSERS))]
+    names = browsers.parse(next((a.removeprefix(BROWSERS) for a in argv if a.startswith(BROWSERS)), ""))
+    if names and "--place-order" in argv:
+        sys.exit("--place-order нельзя вместе с --browsers: получится по заказу в CRM на каждый браузер")
     if "--fast" in argv:
         # тесты заказа делят корзину одного пользователя, поэтому они помечены общей группой и идут в одном процессе
         pytest_args += ["-n", "4", "--dist", "loadgroup"]
@@ -45,8 +75,7 @@ def main(argv: list[str]) -> int:
     exit_code = 0
     if not skip_tests:
         print(">>> Запускаю проверки сайта...\n")
-        env = {**os.environ, "PYTHONUTF8": "1"}
-        subprocess.run([sys.executable, "-m", "pytest", *pytest_args], cwd=ROOT, env=env)
+        run_tests(pytest_args, names, smoke="--smoke" in argv)
 
         results = build_report.load_results()["results"]
         runs = history.append(results)

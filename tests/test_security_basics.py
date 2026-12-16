@@ -4,8 +4,6 @@ import pytest
 
 from pages.base import BasePage
 
-pytestmark = pytest.mark.smoke
-
 
 @pytest.mark.parametrize("path", ["/", "/auth/", "/basket/"])
 def test_http_redirects_to_https(page, base_url, path):

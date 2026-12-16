@@ -4,8 +4,6 @@ import pytest
 
 from pages.catalog import ProductPage
 
-pytestmark = pytest.mark.smoke
-
 PRODUCT = "/product/rakovina_art_max_am_lav_400_mr_a_40_sm/"  # у товара два фото и все вкладки
 
 ACTIVE_PHOTO_JS = """() => [...document.querySelectorAll('.detail-gallery-big__item')]

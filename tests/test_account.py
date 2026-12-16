@@ -12,7 +12,7 @@ from pages.base import BasePage, to_int
 from pages.basket import BasketPage
 from pages.catalog import ProductPage
 
-pytestmark = [pytest.mark.smoke, pytest.mark.auth, pytest.mark.xdist_group("account-cart")]
+pytestmark = [pytest.mark.auth, pytest.mark.xdist_group("account-cart")]
 
 ORDER_LINE = re.compile(r"Заказ №\s*(\d+) от [\d.]+, \d+ товар\w* на сумму ([\d\s]+)₽")
 
